@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kartik Tour Travel</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f2f2f2;
+margin:0;
+}
+
+.header{
+background:#0D47A1;
+color:white;
+padding:15px;
+text-align:center;
+font-size:22px;
+}
+
+.box{
+background:white;
+margin:10px;
+padding:15px;
+border-radius:10px;
+}
+
+.seat{
+display:inline-block;
+width:40%;
+margin:5px;
+padding:15px;
+color:white;
+border-radius:8px;
+text-align:center;
+cursor:pointer;
+}
+
+.available{background:green}
+.selected{background:orange}
+.booked{background:red}
+
+button{
+width:100%;
+padding:12px;
+margin-top:10px;
+background:#0D47A1;
+color:white;
+border:none;
+border-radius:6px;
+}
+
+input{
+width:100%;
+padding:10px;
+margin-top:5px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+
+Kartik Tour Travel  
+HP22A1718 Small Car
+
+</div>
+
+
+<div class="box">
+
+Passenger Name
+
+<input id="name">
+
+Passenger Phone
+
+<input id="phone">
+
+Date
+
+<input type="date" id="date">
+
+Time
+
+<input type="time" id="time">
+
+Fare
+
+<input id="fare">
+
+</div>
+
+
+<div class="box" id="seats"></div>
+
+
+<button onclick="askFare()">
+
+Ask Fare
+
+</button>
+
+
+<button onclick="sendFareToPassenger()">
+
+Send Fare To Passenger
+
+</button>
+
+
+<button onclick="payNow()">
+
+Pay & Book
+
+</button>
+
+
+<button onclick="completeJourney()">
+
+Complete Journey
+
+</button>
+
+
+
+<script>
+
+var OWNER_WHATS="919310645213";
+
+var OWNER_EMAIL="kartikchauhan3995@gmail.com";
+
+var UPI="9310645213@ybl";
+
+var VEHICLE="HP22A1718";
+
+var TOTAL=4;
+
+
+var selected=[];
+
+var db=
+JSON.parse(localStorage.getItem("db"))||{};
+
+
+
+function loadSeats(){
+
+var html="";
+
+for(var i=1;i<=TOTAL;i++){
+
+var id=VEHICLE+"-"+i;
+
+var cls="available";
+
+if(selected.includes(i))
+cls="selected";
+
+if(db[id])
+cls="booked";
+
+html+=`
+<div class="seat ${cls}"
+onclick="selectSeat(${i})">
+Seat ${i}
+</div>`;
+
+}
+
+document.getElementById("seats").innerHTML=html;
+
+}
+
+
+
+function selectSeat(i){
+
+if(db[VEHICLE+"-"+i]){
+
+alert("Already booked");
+
+return;
+
+}
+
+if(selected.includes(i))
+selected=selected.filter(x=>x!=i);
+
+else
+selected.push(i);
+
+loadSeats();
+
+}
+
+
+
+function askFare(){
+
+var name=name.value;
+
+var phone=phone.value;
+
+var date=date.value;
+
+var time=time.value;
+
+
+var msg=
+
+"Fare Request\n"+
+
+"Passenger:"+name+"\n"+
+
+"Phone:"+phone+"\n"+
+
+"Seats:"+selected.join(",")+"\n"+
+
+"Date:"+date+"\n"+
+
+"Time:"+time;
+
+
+window.open(
+
+"https://wa.me/"+OWNER_WHATS+
+
+"?text="+encodeURIComponent(msg)
+
+);
+
+
+window.open(
+
+"mailto:"+OWNER_EMAIL+
+
+"?subject=Fare Request&body="+encodeURIComponent(msg)
+
+);
+
+}
+
+
+
+function sendFareToPassenger(){
+
+var fare=fare.value;
+
+var phone=phone.value;
+
+
+var msg=
+
+"Kartik Tour Travel\n"+
+
+"Your Fare is: "+fare+"\n"+
+
+"Click to Pay:\n"+
+
+"https://kartik903.github.io/kartik-tour-travel/?fare="+fare;
+
+
+window.open(
+
+"https://wa.me/91"+phone+
+
+"?text="+encodeURIComponent(msg)
+
+);
+
+
+window.open(
+
+"mailto:"+phone+
+
+"?subject=Fare&body="+encodeURIComponent(msg)
+
+);
+
+}
+
+
+
+function payNow(){
+
+var fare=fare.value;
+
+var phone=phone.value;
+
+
+var upi=
+
+"upi://pay?pa="+UPI+
+
+"&pn=Kartik Tour Travel"+
+
+"&am="+fare+
+
+"&cu=INR";
+
+
+window.open(
+
+"https://wa.me/91"+phone+
+
+"?text="+encodeURIComponent(
+
+"Pay Here:\n"+upi)
+
+);
+
+
+selected.forEach(s=>{
+
+db[VEHICLE+"-"+s]=true;
+
+});
+
+
+localStorage.setItem("db",
+
+JSON.stringify(db));
+
+loadSeats();
+
+alert("Booked");
+
+}
+
+
+
+function completeJourney(){
+
+var fare=fare.value;
+
+var phone=phone.value;
+
+
+var msg=
+
+"Thank you for travelling Kartik Tour Travel\n"+
+
+"Fare:"+fare+"\n"+
+
+"Journey Completed";
+
+
+window.open(
+
+"https://wa.me/91"+phone+
+
+"?text="+encodeURIComponent(msg)
+
+);
+
+
+window.open(
+
+"mailto:"+OWNER_EMAIL+
+
+"?subject=Completed&body="+encodeURIComponent(msg)
+
+);
+
+
+selected.forEach(s=>{
+
+delete db[VEHICLE+"-"+s];
+
+});
+
+
+localStorage.setItem("db",
+
+JSON.stringify(db));
+
+selected=[];
+
+loadSeats();
+
+}
+
+
+function autoFillFare(){
+
+var params=new URLSearchParams(window.location.search);
+
+var fare=params.get("fare");
+
+if(fare){
+
+document.getElementById("fare").value=fare;
+
+}
+
+}
+
+autoFillFare();
+
+loadSeats();
+
+</script>
+
+
+</body>
+</html>
